@@ -162,14 +162,59 @@ Installer does **not** set GitHub secrets for Xcode Cloud-only env vars.
 Extend “Done. Next steps” when Xcode Cloud was included:
 
 1. Commit scaffolded `ios/ci_scripts`, docs, `scripts/xcode_cloud`, and Crashlytics `pbxproj` change.
-2. ASC: connect repo; workflow Archive → TestFlight; Apple-managed signing; **Tag** prefix `ios-xc-v`; Clean **Off**; set Environment vars for each dart-define key (unless sync succeeded).
-3. Release: `git tag ios-xc-v1.0.0+1 && git push origin ios-xc-v1.0.0+1`.
+2. Point the operator to **both**:
+   - Installer guide: `flutter-cicd-installer/docs/xcode-cloud-operator-guide.md` (full GitHub ↔ ASC connection)
+   - App runbook: `<app>/docs/xcode-cloud-ios-release.md` (app-specific product / env table)
+3. Summarize: connect GitHub App → workflow tag `ios-xc-v` → ASC env vars → first tag push.
+4. Release: `git tag ios-xc-v1.0.0+1 && git push origin ios-xc-v1.0.0+1`.
 
 Keep existing Android / Match iOS next steps when those platforms were scaffolded.
+
+## Documentation deliverables (required)
+
+The feature ships **operator documentation**, not only code scaffolds.
+
+### A. Installer canonical guide (this repo)
+
+**Path:** `docs/xcode-cloud-operator-guide.md`
+
+Must cover **all** steps end-to-end:
+
+1. Prerequisites (ASC role, GitHub admin/owner, app record, Mac/Xcode)
+2. Running the installer (`-IncludeXcodeCloud`, commit/push)
+3. **Connecting GitHub to Xcode Cloud** (Xcode Create Workflow → Grant Access → ASC → GitHub App install for the repo; admin-managed repo case; private package repos)
+4. Verifying the link in App Store Connect
+5. Workflow configuration table (Archive, TestFlight, Apple-managed signing, tag-only `ios-xc-v`, Clean off)
+6. Environment variables (dart-define keys) + optional `-SyncXcodeCloudEnv`
+7. First release tag, monitoring, secret rotation, rebuild/retry, caching
+8. Parallel tag prefixes vs Match/GHA
+9. Troubleshooting table
+10. Printable end-to-end checklist
+
+Link Apple docs: setting up Xcode Cloud, connecting to GitHub, custom build scripts.
+
+### B. App-scaffolded runbook
+
+**Path in target:** `docs/xcode-cloud-ios-release.md`  
+**Template:** `templates/ios/xcode-cloud/docs/xcode-cloud-ios-release.md.tpl`
+
+Same operational content as (A), with placeholders:
+
+- `{{BUNDLE_ID}}` / product label
+- `{{FLUTTER_VERSION}}`
+- `{{DART_DEFINE_ENV_TABLE}}` (generated rows from `dartDefineKeys`, or a “none required” note)
+- `{{DEFAULT_BRANCH}}` hint (optional; default `main` / `master` wording)
+
+Keep app-specific Related links generic (do not require sibling-app paths).
+
+### C. Installer README
+
+Short section: how to enable `-IncludeXcodeCloud`, pointer to `docs/xcode-cloud-operator-guide.md`, tag row `ios-xc-v*`.
 
 ## README / examples
 
 - Document `-IncludeXcodeCloud`, `-SyncXcodeCloudEnv`, config fields, tag table row for `ios-xc-v*`.
+- Link prominently to `docs/xcode-cloud-operator-guide.md` for GitHub connection + ASC setup.
 - Update `install.config.example.json` and `install.config.with-dart-defines.example.json` with optional `includeXcodeCloud` / `xcodeCloud` blocks.
 - App-specific configs (e.g. `forex_lot_size_calculator`) may set `"includeXcodeCloud": true` when re-running installer; not required for this feature’s MVP.
 
@@ -192,10 +237,11 @@ Keep existing Android / Match iOS next steps when those platforms were scaffolde
 | `lib/Scaffold-Files.ps1` | `Invoke-ScaffoldXcodeCloudFiles`; call from `Invoke-ScaffoldFiles` |
 | `lib/Sync-XcodeCloudEnv.ps1` | New; invoke Python sync |
 | `lib/Update-IosCrashlyticsScript.ps1` | Upgrade when XC guard missing |
-| `templates/ios/xcode-cloud/**` | New templates |
+| `templates/ios/xcode-cloud/**` | New templates incl. expanded runbook `.tpl` |
+| `docs/xcode-cloud-operator-guide.md` | Canonical GitHub ↔ ASC operator guide |
 | `templates/ios/xcode/crashlytics-upload.shellScript.pbxproj-line.txt` | XC guard |
 | `tests/*.Tests.ps1` | New coverage |
-| `README.md` | Docs |
+| `README.md` | Docs + link to operator guide |
 
 ## Risks / open follow-ups (non-blocking)
 
@@ -209,3 +255,4 @@ Keep existing Android / Match iOS next steps when those platforms were scaffolde
 2. `.\install.ps1 … -Platform Both -IncludeXcodeCloud` leaves GHA Match and XC paths side by side (`ios-v*` vs `ios-xc-v*`).
 3. Crashlytics guard ordering test passes; Match CI still uploads symbols when `CI_XCODEBUILD_ACTION` unset.
 4. `-SyncXcodeCloudEnv` with valid ASC IDs attempts sync; on API failure, clear manual ASC instructions and non-zero exit.
+5. Operator docs exist: installer `docs/xcode-cloud-operator-guide.md` covers GitHub App connection through first TestFlight; scaffolded app runbook matches that flow with app-specific placeholders.
