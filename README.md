@@ -25,6 +25,10 @@ cd flutter-cicd-installer
 | `iOS` | `deploy-ios.yml`, `ios/fastlane/*` |
 | `Both` | All of the above (default) |
 
+### Xcode Cloud (iOS alternative)
+
+For **Apple-managed signing** and TestFlight via **Xcode Cloud** (no GitHub Actions iOS workflow), use `-IncludeXcodeCloud`. See the **[Xcode Cloud operator guide](docs/xcode-cloud-operator-guide.md)** for GitHub connection through TestFlight.
+
 ### Non-interactive mode
 
 Copy `install.config.example.json` (no dart-defines) or `install.config.with-dart-defines.example.json` (Supabase example), fill in paths and values, then:
@@ -120,6 +124,8 @@ In interactive mode, you are prompted: `Apple Enterprise (in-house) account? [y/
 | `-UpdateSecrets` | Set GitHub secrets without prompting |
 | `-SkipSecrets` | Scaffold files only |
 | `-WhatIf` | Preview changes without writing |
+| `-IncludeXcodeCloud` | Scaffold Xcode Cloud `ios-xc-v*` path (works with any `-Platform`) |
+| `-SyncXcodeCloudEnv` | Opt-in ASC workflow env sync for `dartDefineKeys` |
 
 ## Triggering deployments
 
@@ -129,6 +135,7 @@ After the installer runs, commit the scaffolded files (`.github/workflows/`, `an
 |----------|----------|------------|
 | Android | `Deploy to Play Store` | `android-v*` |
 | iOS | `Deploy to TestFlight` | `ios-v*` |
+| iOS (Xcode Cloud) | Xcode Cloud | `ios-xc-v*` |
 
 Version format is `{version}+{build}` — same as `pubspec.yaml` (e.g. `version: 1.0.4+13` → tag `android-v1.0.4+13` or `ios-v1.0.4+13`).
 

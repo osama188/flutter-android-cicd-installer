@@ -27,6 +27,12 @@
     "SUPABASE_URL": "",
     "SUPABASE_ANON_KEY": ""
   },
+  "includeXcodeCloud": false,
+  "syncXcodeCloudEnv": false,
+  "xcodeCloud": {
+    "productId": "",
+    "workflowId": ""
+  },
   "githubRepo": "owner/repo",
   "updateSecrets": true
 }
