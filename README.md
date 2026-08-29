@@ -211,7 +211,8 @@ Use this for ad-hoc deploys without a tag. Keep `pubspec.yaml` in sync with the 
 | Platform | Tag format | Example |
 |----------|------------|---------|
 | Android | `android-v{version}+{build}` | `android-v1.0.4+13` |
-| iOS | `ios-v{version}+{build}` | `ios-v1.0.4+13` |
+| iOS (GitHub Actions) | `ios-v{version}+{build}` | `ios-v1.0.4+13` |
+| iOS (Xcode Cloud) | `ios-xc-v{version}+{build}` | `ios-xc-v1.0.4+13` |
 
 Platforms deploy independently — push only the tag for the platform you want to release.
 
