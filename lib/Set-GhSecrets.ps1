@@ -224,7 +224,7 @@ function Invoke-SetGhSecrets {
   Ensure-GhEnvironment -Repo $Config.GitHubRepo -Environment $Config.GitHubEnvironment
 
   $all = [System.Collections.Generic.List[string]]::new()
-  $setDartDefines = $Config.DartDefineKeys.Count -gt 0
+  $setDartDefines = $Config.DartDefineKeys.Count -gt 0 -and -not $Config.IncludeXcodeCloud
   if ($Config.Platform -in 'Android', 'Both') {
     foreach ($n in (Invoke-SetAndroidGhSecrets -Config $Config -WhatIf:$WhatIf `
         -IncludeDartDefines:($setDartDefines -and $Config.Platform -eq 'Android'))) {

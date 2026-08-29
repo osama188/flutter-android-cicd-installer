@@ -9,7 +9,8 @@ param(
   [switch]$UpdateSecrets,
   [switch]$SkipSecrets,
   [switch]$WhatIf,
-  [switch]$IncludeXcodeCloud
+  [switch]$IncludeXcodeCloud,
+  [switch]$SyncXcodeCloudEnv
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,8 +25,18 @@ $InstallerRoot = $PSScriptRoot
 
 Write-Host '=== Flutter CI/CD Installer ===' -ForegroundColor Cyan
 
+$wantXc = [bool]$IncludeXcodeCloud
+if ($ConfigFile -and (Test-Path $ConfigFile)) {
+  try {
+    $peek = Get-Content -Raw $ConfigFile | ConvertFrom-Json
+    if ($peek.includeXcodeCloud) { $wantXc = $true }
+  } catch {
+    Write-Warning "Could not peek includeXcodeCloud from config: $_"
+  }
+}
+
 $targetInfo = Validate-InstallTarget -TargetPath $TargetPath -Platform $Platform `
-  -IncludeXcodeCloud:$IncludeXcodeCloud
+  -IncludeXcodeCloud:$wantXc
 if ($targetInfo.WarnSigning) {
   Write-Warning 'android/app/build.gradle may be missing release signingConfigs.'
 }
@@ -40,7 +51,26 @@ $useDefaults = $WhatIf -and -not $ConfigFile
 $config = Read-InstallConfig -TargetInfo $targetInfo -ConfigFile $ConfigFile `
   -Platform $Platform -SkipSecrets:$SkipSecrets -UseDefaults:$useDefaults
 
+if ($IncludeXcodeCloud) { $config.IncludeXcodeCloud = $true }
+if ($SyncXcodeCloudEnv) { $config.SyncXcodeCloudEnv = $true }
+
+if ($config.IncludeXcodeCloud) {
+  $ios = Join-Path $config.TargetPath 'ios'
+  $pbxproj = Join-Path $config.TargetPath 'ios/Runner.xcodeproj/project.pbxproj'
+  if (-not (Test-Path $ios)) {
+    throw 'ios/ directory missing (required for IncludeXcodeCloud)'
+  }
+  if (-not (Test-Path $pbxproj)) {
+    throw 'ios/Runner.xcodeproj/project.pbxproj missing (required for IncludeXcodeCloud)'
+  }
+}
+
 $null = Invoke-ScaffoldFiles -Config $config -InstallerRoot $InstallerRoot -Force:$Force -WhatIf:$WhatIf
+
+if ($config.SyncXcodeCloudEnv) {
+  . (Join-Path $InstallerRoot 'lib/Sync-XcodeCloudEnv.ps1')
+  Invoke-SyncXcodeCloudEnv -Config $config -WhatIf:$WhatIf
+}
 
 if (-not $SkipSecrets) {
   $setSecrets = $UpdateSecrets
@@ -63,5 +93,9 @@ if ($config.Platform -in 'Android', 'Both') {
 if ($config.Platform -in 'iOS', 'Both') {
   Write-Host '3. iOS: run fastlane match appstore on Mac, configure Xcode Release signing'
   Write-Host '4. iOS: git tag ios-v1.0.0+1; git push origin ios-v1.0.0+1'
+}
+if ($config.IncludeXcodeCloud) {
+  Write-Host 'Xcode Cloud: see docs/xcode-cloud-operator-guide.md (installer) and docs/xcode-cloud-ios-release.md (app)'
+  Write-Host 'Connect GitHub App → workflow tag ios-xc-v → ASC env vars → git tag ios-xc-v… && git push'
 }
 Write-Host "Actions: https://github.com/$($config.GitHubRepo)/actions"
