@@ -68,7 +68,8 @@ function Validate-InstallTarget {
   param(
     [Parameter(Mandatory)][string]$TargetPath,
     [ValidateSet('Android', 'iOS', 'Both')]
-    [string]$Platform = 'Both'
+    [string]$Platform = 'Both',
+    [switch]$IncludeXcodeCloud
   )
 
   $resolved = Resolve-Path $TargetPath -ErrorAction Stop
@@ -103,7 +104,8 @@ function Validate-InstallTarget {
     $warnSigning = -not (Select-String -Path $gradlePath -Pattern 'signingConfigs' -Quiet)
   }
 
-  if ($Platform -in 'iOS', 'Both') {
+  $needIos = ($Platform -in 'iOS', 'Both') -or $IncludeXcodeCloud
+  if ($needIos) {
     $ios = Join-Path $resolved 'ios'
     $pbxproj = Join-Path $resolved 'ios/Runner.xcodeproj/project.pbxproj'
     if (-not (Test-Path $ios)) { throw 'ios/ directory missing' }

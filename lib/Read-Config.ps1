@@ -46,6 +46,10 @@ function Read-InstallConfig {
     $cfgPlatform = if ($json.platform) { $json.platform } else { $Platform }
     $android = $json.android
     $ios = $json.ios
+    $includeXc = [bool]($json.includeXcodeCloud)
+    $syncXc = [bool]($json.syncXcodeCloudEnv)
+    $xcProduct = [string]$json.xcodeCloud.productId
+    $xcWorkflow = [string]$json.xcodeCloud.workflowId
     return New-InstallConfig `
       -TargetPath $TargetInfo.TargetPath `
       -PackageName ($(if ($json.packageName) { $json.packageName } else { $TargetInfo.PackageName })) `
@@ -69,7 +73,11 @@ function Read-InstallConfig {
       -MatchGitUsername ([string]$ios.matchGitUsername) `
       -MatchGitPat ([string]$ios.matchGitPat) `
       -InHouse ($(if ($null -ne $ios.inHouse) { [bool]$ios.inHouse } else { $false })) `
-      -DartDefineValues $dartValues
+      -DartDefineValues $dartValues `
+      -IncludeXcodeCloud $includeXc `
+      -SyncXcodeCloudEnv $syncXc `
+      -XcodeCloudProductId $xcProduct `
+      -XcodeCloudWorkflowId $xcWorkflow
   }
 
   $cfgPlatform = $Platform
@@ -104,6 +112,22 @@ function Read-InstallConfig {
     $keys = @()
   } else {
     $keys = $keysInput.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+  }
+
+  $includeXc = $false
+  $ans = Read-Host 'Include Xcode Cloud iOS path? [y/N]'
+  if ($ans -eq 'y' -or $ans -eq 'Y') { $includeXc = $true }
+
+  $syncXc = $false
+  $xcProduct = ''
+  $xcWorkflow = ''
+  if ($includeXc) {
+    $syncAns = Read-Host 'Sync dart-defines to Xcode Cloud workflow now? [y/N]'
+    if ($syncAns -eq 'y' -or $syncAns -eq 'Y') {
+      $syncXc = $true
+      $xcProduct = Read-Host 'Xcode Cloud product ID'
+      $xcWorkflow = Read-Host 'Xcode Cloud workflow ID'
+    }
   }
 
   $keystore = ''; $saJson = ''; $alias = ''; $keyPassPlain = ''; $storePassPlain = ''
@@ -156,5 +180,9 @@ function Read-InstallConfig {
     -MatchGitUsername $matchGitUser `
     -MatchGitPat $matchGitPat `
     -InHouse $inHouse `
-    -DartDefineValues $dartValues
+    -DartDefineValues $dartValues `
+    -IncludeXcodeCloud $includeXc `
+    -SyncXcodeCloudEnv $syncXc `
+    -XcodeCloudProductId $xcProduct `
+    -XcodeCloudWorkflowId $xcWorkflow
 }

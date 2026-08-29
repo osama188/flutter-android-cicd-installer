@@ -8,7 +8,8 @@ param(
   [switch]$Force,
   [switch]$UpdateSecrets,
   [switch]$SkipSecrets,
-  [switch]$WhatIf
+  [switch]$WhatIf,
+  [switch]$IncludeXcodeCloud
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,7 +24,8 @@ $InstallerRoot = $PSScriptRoot
 
 Write-Host '=== Flutter CI/CD Installer ===' -ForegroundColor Cyan
 
-$targetInfo = Validate-InstallTarget -TargetPath $TargetPath -Platform $Platform
+$targetInfo = Validate-InstallTarget -TargetPath $TargetPath -Platform $Platform `
+  -IncludeXcodeCloud:$IncludeXcodeCloud
 if ($targetInfo.WarnSigning) {
   Write-Warning 'android/app/build.gradle may be missing release signingConfigs.'
 }

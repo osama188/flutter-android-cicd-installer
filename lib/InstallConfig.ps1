@@ -23,7 +23,11 @@ function New-InstallConfig {
     [string]$MatchGitUsername = '',
     [string]$MatchGitPat = '',
     [bool]$InHouse = $false,
-    [hashtable]$DartDefineValues = @{}
+    [hashtable]$DartDefineValues = @{},
+    [bool]$IncludeXcodeCloud = $false,
+    [bool]$SyncXcodeCloudEnv = $false,
+    [string]$XcodeCloudProductId = '',
+    [string]$XcodeCloudWorkflowId = ''
   )
 
   [PSCustomObject]@{
@@ -50,6 +54,45 @@ function New-InstallConfig {
     MatchGitPat            = $MatchGitPat
     InHouse                = $InHouse
     DartDefineValues       = $DartDefineValues
+    IncludeXcodeCloud      = $IncludeXcodeCloud
+    SyncXcodeCloudEnv      = $SyncXcodeCloudEnv
+    XcodeCloudProductId    = $XcodeCloudProductId
+    XcodeCloudWorkflowId   = $XcodeCloudWorkflowId
+  }
+}
+
+function Get-XcodeCloudDartDefinesShellBlocks {
+  param([string[]]$Keys = @())
+  if (-not $Keys -or $Keys.Count -eq 0) {
+    return @{
+      EnvFailFast        = ''
+      JqBlock            = ''
+      FlutterDefineFlags = ''
+      AssertDartDefines  = ''
+    }
+  }
+  $checks = ($Keys | ForEach-Object {
+    "if [ -z `"`${$_}:-}`" ]; then`n  echo `"$_ must be set in the Xcode Cloud workflow environment.`"`n  exit 1`nfi"
+  }) -join "`n"
+  $argLines = ($Keys | ForEach-Object { "  --arg $_ `"`${$_}`" \" }) -join "`n"
+  $jsonInner = ($Keys | ForEach-Object { "${_}: `$$_" }) -join ', '
+  $jq = @"
+jq -n \
+$argLines
+  '{$jsonInner}' \
+  > dart_defines.json
+"@
+  return @{
+    EnvFailFast        = $checks
+    JqBlock            = $jq
+    FlutterDefineFlags = " \`n  --dart-define-from-file=dart_defines.json"
+    AssertDartDefines  = @"
+GENERATED_XCCONFIG="ios/Flutter/Generated.xcconfig"
+if ! grep -q 'DART_DEFINES=.' "`${GENERATED_XCCONFIG}"; then
+  echo "DART_DEFINES missing from `${GENERATED_XCCONFIG}."
+  exit 1
+fi
+"@
   }
 }
 
