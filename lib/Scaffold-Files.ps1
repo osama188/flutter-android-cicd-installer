@@ -161,6 +161,70 @@ function Invoke-ScaffoldIosFiles {
   return $written | Where-Object { $_ }
 }
 
+function Invoke-ScaffoldXcodeCloudFiles {
+  param(
+    [Parameter(Mandatory)]$Config,
+    [Parameter(Mandatory)][string]$InstallerRoot,
+    [switch]$Force,
+    [switch]$WhatIf
+  )
+
+  if (-not $Config.IncludeXcodeCloud) { return @() }
+
+  $blocks = Get-XcodeCloudDartDefinesShellBlocks -Keys $Config.DartDefineKeys
+  $envTable = if ($Config.DartDefineKeys.Count -eq 0) {
+    '_None required_ (no dart-define keys configured).'
+  } else {
+    $rows = ($Config.DartDefineKeys | ForEach-Object {
+      "| ``$_`` | Same value as GitHub ``production`` secret / install config ``dartDefineValues`` |"
+    }) -join "`n"
+    "| Variable | Source |`n|----------|--------|`n" + $rows
+  }
+
+  $ph = @{
+    FLUTTER_VERSION       = $Config.FlutterVersion
+    BUNDLE_ID             = $Config.BundleId
+    DEFAULT_BRANCH        = 'main'
+    DART_DEFINE_ENV_TABLE = $envTable
+    ENV_FAIL_FAST         = $blocks.EnvFailFast
+    JQ_BLOCK              = $blocks.JqBlock
+    FLUTTER_DEFINE_FLAGS  = $blocks.FlutterDefineFlags
+    ASSERT_DART_DEFINES   = $blocks.AssertDartDefines
+  }
+
+  $written = @()
+  $tplRoot = Join-Path $InstallerRoot 'templates/ios/xcode-cloud'
+  $target  = $Config.TargetPath
+
+  foreach ($pair in @(
+    @{ Src = 'ci_post_clone.sh.tpl'; Dst = 'ios/ci_scripts/ci_post_clone.sh'; Tpl = $true }
+    @{ Src = 'ci_pre_xcodebuild.sh.tpl'; Dst = 'ios/ci_scripts/ci_pre_xcodebuild.sh'; Tpl = $true }
+    @{ Src = 'docs/xcode-cloud-ios-release.md.tpl'; Dst = 'docs/xcode-cloud-ios-release.md'; Tpl = $true }
+  )) {
+    $src = Join-Path $tplRoot $pair.Src
+    $dst = Join-Path $target $pair.Dst
+    $content = if ($pair.Tpl) {
+      Expand-Template -TemplatePath $src -Placeholders $ph
+    } else {
+      Get-Content -Raw $src
+    }
+    $content = $content -replace "`r`n", "`n"
+    $written += Write-ScaffoldFile -Content $content -Destination $dst -Force:$Force -WhatIf:$WhatIf
+  }
+
+  $scriptsSrc = Join-Path $tplRoot 'scripts'
+  Get-ChildItem $scriptsSrc -File | ForEach-Object {
+    $dst = Join-Path $target "scripts/xcode_cloud/$($_.Name)"
+    $content = (Get-Content -Raw $_.FullName) -replace "`r`n", "`n"
+    $written += Write-ScaffoldFile -Content $content -Destination $dst -Force:$Force -WhatIf:$WhatIf
+  }
+
+  . (Join-Path $InstallerRoot 'lib/Update-IosCrashlyticsScript.ps1')
+  Update-IosCrashlyticsScript -TargetPath $target -InstallerRoot $InstallerRoot -WhatIf:$WhatIf
+
+  return $written | Where-Object { $_ }
+}
+
 function Invoke-ScaffoldFiles {
   param(
     [Parameter(Mandatory)]$Config,
@@ -179,6 +243,10 @@ function Invoke-ScaffoldFiles {
   }
   if ($Config.Platform -in 'iOS', 'Both') {
     $written += Invoke-ScaffoldIosFiles -Config $Config -InstallerRoot $InstallerRoot `
+      -Force:$Force -WhatIf:$WhatIf
+  }
+  if ($Config.IncludeXcodeCloud) {
+    $written += Invoke-ScaffoldXcodeCloudFiles -Config $Config -InstallerRoot $InstallerRoot `
       -Force:$Force -WhatIf:$WhatIf
   }
 
