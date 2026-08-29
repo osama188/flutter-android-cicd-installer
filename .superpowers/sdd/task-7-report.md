@@ -58,3 +58,16 @@ docs(installer): add ios-xc-v* to release tags table
 ## Concerns
 
 None blocking. CI API env sync (`sync_env_vars.py`) depends on undocumented Apple CI endpoints — operator guide documents manual fallback if JWT sync fails.
+
+---
+
+## Final review fixes (2026-08-29)
+
+| Fix | File(s) | Change |
+|-----|---------|--------|
+| ASC keys for Android-only XC sync | `lib/Read-Config.ps1` | Prompt ASC Key ID/Issuer/`.p8` when `IncludeXcodeCloud` + sync; skip Match PAT/password on that path |
+| Windows chmod docs | `README.md`, `docs/xcode-cloud-operator-guide.md` | Document `git update-index --chmod=+x` for `ci_post_clone.sh` / `ci_pre_xcodebuild.sh` |
+| Strip UTF-8 BOM | `templates/ios/xcode/crashlytics-upload.shellScript.pbxproj-line.txt` | Removed BOM prefix |
+
+**Pester:** 38/38 passed  
+**Commit:** `fix(installer): collect ASC keys for XC-only sync; document chmod`

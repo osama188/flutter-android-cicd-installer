@@ -62,7 +62,11 @@ git commit -m "feat(ios): add Xcode Cloud TestFlight path"
 git push origin HEAD
 ```
 
-Scripts must be executable on the runner (`ci_post_clone.sh`, `ci_pre_xcodebuild.sh` mode `755`).
+Scripts must be executable on the runner (`ci_post_clone.sh`, `ci_pre_xcodebuild.sh` mode `755`). If you committed from **Windows**, run before push:
+
+```powershell
+git update-index --chmod=+x ios/ci_scripts/ci_post_clone.sh ios/ci_scripts/ci_pre_xcodebuild.sh
+```
 
 ---
 

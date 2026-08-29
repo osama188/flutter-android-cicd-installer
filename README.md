@@ -29,6 +29,12 @@ cd flutter-cicd-installer
 
 For **Apple-managed signing** and TestFlight via **Xcode Cloud** (no GitHub Actions iOS workflow), use `-IncludeXcodeCloud`. See the **[Xcode Cloud operator guide](docs/xcode-cloud-operator-guide.md)** for GitHub connection through TestFlight.
 
+After committing from **Windows**, set executable bits on CI scripts before push:
+
+```powershell
+git update-index --chmod=+x ios/ci_scripts/ci_post_clone.sh ios/ci_scripts/ci_pre_xcodebuild.sh
+```
+
 ### Non-interactive mode
 
 Copy `install.config.example.json` (no dart-defines) or `install.config.with-dart-defines.example.json` (Supabase example), fill in paths and values, then:

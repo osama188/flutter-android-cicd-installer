@@ -135,6 +135,9 @@ function Read-InstallConfig {
   $matchPassword = ''; $matchGitUser = ''; $matchGitPat = ''
   $dartValues = @{}
 
+  $needsAscKeys = ($cfgPlatform -in 'iOS', 'Both') -or ($includeXc -and $syncXc)
+  $needsMatchSecrets = $cfgPlatform -in 'iOS', 'Both'
+
   if (-not $SkipSecrets) {
     if ($cfgPlatform -in 'Android', 'Both') {
       $keystore = Read-Host 'Keystore path (.jks)'
@@ -143,10 +146,12 @@ function Read-InstallConfig {
       $keyPassPlain = ConvertTo-PlainSecureString -Secure (Read-Host 'Key password' -AsSecureString)
       $storePassPlain = ConvertTo-PlainSecureString -Secure (Read-Host 'Store password' -AsSecureString)
     }
-    if ($cfgPlatform -in 'iOS', 'Both') {
+    if ($needsAscKeys) {
       $ascKeyId = Read-Host 'ASC Key ID'
       $ascIssuerId = Read-Host 'ASC Issuer ID'
       $ascKeyPath = Read-Host 'ASC .p8 file path'
+    }
+    if ($needsMatchSecrets) {
       $matchPassword = ConvertTo-PlainSecureString -Secure (Read-Host 'Match password' -AsSecureString)
       $matchGitUser = Read-Host 'GitHub username for Match repo'
       $matchGitPat = ConvertTo-PlainSecureString -Secure (Read-Host 'GitHub PAT for Match repo' -AsSecureString)
