@@ -27,8 +27,8 @@ function Update-IosCrashlyticsScript {
     Write-Host "Skip (no FlutterFire Crashlytics phase): $pbx"
     return $null
   }
-  if ($content -match 'SKIP_CRASHLYTICS_SYMBOL_UPLOAD') {
-    Write-Host "Skip (Crashlytics SPM upload fix already present): $pbx"
+  if ($content -match 'CI_XCODEBUILD_ACTION' -and $content -match 'SKIP_CRASHLYTICS_SYMBOL_UPLOAD') {
+    Write-Host "Skip (Crashlytics Xcode Cloud guard already present): $pbx"
     return $pbx
   }
 
