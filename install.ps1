@@ -96,6 +96,6 @@ if ($config.Platform -in 'iOS', 'Both') {
 }
 if ($config.IncludeXcodeCloud) {
   Write-Host 'Xcode Cloud: see docs/xcode-cloud-operator-guide.md (installer) and docs/xcode-cloud-ios-release.md (app)'
-  Write-Host 'Connect GitHub App → workflow tag ios-xc-v → ASC env vars → git tag ios-xc-v… && git push'
+  Write-Host 'Connect GitHub App → workflow tag ios-xc-v → ASC env vars → git tag ios-xc-v1.0.0+1 && git push origin ios-xc-v1.0.0+1'
 }
 Write-Host "Actions: https://github.com/$($config.GitHubRepo)/actions"

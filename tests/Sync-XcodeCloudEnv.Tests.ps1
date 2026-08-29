@@ -33,7 +33,9 @@ Describe 'Invoke-SyncXcodeCloudEnv' {
       -AscKeyPath 'C:\keys\AuthKey.p8' `
       -XcodeCloudProductId 'prod-1' `
       -XcodeCloudWorkflowId 'wf-1'
-    { Invoke-SyncXcodeCloudEnv -Config $cfg -WhatIf } | Should Not Throw
+    $out = Invoke-SyncXcodeCloudEnv -Config $cfg -WhatIf 6>&1 | Out-String
+    $out | Should Match 'Would sync'
+    $out | Should Match 'API_URL'
   }
 
   It 'skips sync when no dartDefineKeys' {
