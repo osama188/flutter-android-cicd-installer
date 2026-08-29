@@ -1,3 +1,5 @@
 .DS_Store
 *.log
 install.config.local.json
+
+.worktrees/
