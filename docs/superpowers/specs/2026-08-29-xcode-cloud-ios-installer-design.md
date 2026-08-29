@@ -1,7 +1,7 @@
 # Xcode Cloud iOS Install Option — Design
 
 **Date:** 2026-08-29  
-**Status:** Approved (conversation); awaiting spec file review  
+**Status:** Approved  
 **Repo:** `flutter-cicd-installer`
 
 ## Goal
