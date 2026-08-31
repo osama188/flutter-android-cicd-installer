@@ -18,7 +18,7 @@ Reference implementation: `forex_lot_size_calculator` / `forex_calculators` (`io
 | ASC env vars | Default: scaffold + checklist; opt-in `-SyncXcodeCloudEnv` via ASC CI API |
 | When allowed | Any `-Platform` (`Android`, `iOS`, `Both`); Xcode Cloud does **not** require Match scaffolding |
 | Template strategy | Thin copy pack under `templates/ios/xcode-cloud/` |
-| Dart defines | Same `dartDefineKeys` / `dartDefineValues` as GHA; empty keys ⇒ no ASC env fail-fast in `ci_pre_xcodebuild.sh` |
+| Dart defines | Same `dartDefineKeys` / `dartDefineValues` as GHA; empty keys ⇒ `echo '{}'` + `--dart-define-from-file` (`dancing_cactus` parity); non-empty ⇒ ASC env fail-fast |
 
 ## Non-goals
 

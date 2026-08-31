@@ -89,6 +89,7 @@ Describe 'Invoke-ScaffoldXcodeCloudFiles' {
     $script -notmatch "`r" | Should Be $true
     $doc = Get-Content -Raw (Join-Path $root 'docs/xcode-cloud-ios-release.md')
     $doc | Should Match '_None required_'
+    $doc | Should Match 'empty `dart_defines.json`'
   }
 }
 
