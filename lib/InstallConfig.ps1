@@ -63,12 +63,27 @@ function New-InstallConfig {
 
 function Get-XcodeCloudDartDefinesShellBlocks {
   param([string[]]$Keys = @())
+
+  # Always pass --dart-define-from-file so XC matches Fastlane's optional
+  # dart_defines.json path (dancing_cactus / no-secret apps write "{}").
+  $defineFlags = " \`n  --dart-define-from-file=dart_defines.json"
+
   if (-not $Keys -or $Keys.Count -eq 0) {
     return @{
       EnvFailFast        = ''
-      JqBlock            = ''
-      FlutterDefineFlags = ''
-      AssertDartDefines  = ''
+      JqBlock            = @"
+# No required compile-time secrets. Empty object keeps the Flutter define
+# pipeline consistent with Fastlane's optional dart_defines.json.
+echo '{}' > dart_defines.json
+"@
+      FlutterDefineFlags = $defineFlags
+      AssertDartDefines  = @"
+GENERATED_XCCONFIG="ios/Flutter/Generated.xcconfig"
+if ! grep -q 'DART_DEFINES=' "`${GENERATED_XCCONFIG}"; then
+  echo "DART_DEFINES missing from `${GENERATED_XCCONFIG}."
+  exit 1
+fi
+"@
     }
   }
   $checks = ($Keys | ForEach-Object {
@@ -85,7 +100,7 @@ $argLines
   return @{
     EnvFailFast        = $checks
     JqBlock            = $jq
-    FlutterDefineFlags = " \`n  --dart-define-from-file=dart_defines.json"
+    FlutterDefineFlags = $defineFlags
     AssertDartDefines  = @"
 GENERATED_XCCONFIG="ios/Flutter/Generated.xcconfig"
 if ! grep -q 'DART_DEFINES=.' "`${GENERATED_XCCONFIG}"; then

@@ -82,7 +82,10 @@ Describe 'Invoke-ScaffoldXcodeCloudFiles' {
     Invoke-ScaffoldXcodeCloudFiles -Config $cfg -InstallerRoot $InstallerRoot -Force | Out-Null
     $script = Get-Content -Raw (Join-Path $root 'ios/ci_scripts/ci_pre_xcodebuild.sh')
     $script | Should Not Match 'SUPABASE'
-    $script | Should Not Match 'dart-define-from-file'
+    $script | Should Match "echo '\{\}' > dart_defines.json"
+    $script | Should Match 'dart-define-from-file'
+    $script | Should Match "DART_DEFINES='"
+    $script | Should Not Match 'DART_DEFINES=\.'
     $script -notmatch "`r" | Should Be $true
     $doc = Get-Content -Raw (Join-Path $root 'docs/xcode-cloud-ios-release.md')
     $doc | Should Match '_None required_'

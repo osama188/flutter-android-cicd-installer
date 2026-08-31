@@ -119,8 +119,8 @@ Shell scripts must be written with LF and marked executable where the host allow
 
 ### Dart-define templating in `ci_pre_xcodebuild.sh`
 
-- **`dartDefineKeys` empty:** omit fail-fast env checks and omit `dart_defines.json` / `--dart-define-from-file` (mirror GHA “no dart-defines” behavior). Still run `--config-only` with build name/number and signing patch.
-- **`dartDefineKeys` non-empty:** fail if any key’s env var is empty; write `dart_defines.json` via `jq` from those env vars; pass `--dart-define-from-file`; assert `DART_DEFINES` in `Generated.xcconfig`.
+- **`dartDefineKeys` empty:** write `echo '{}' > dart_defines.json`, always pass `--dart-define-from-file`, assert `DART_DEFINES=` is present (may be empty). Matches apps like `dancing_cactus` with no compile-time secrets and Fastlane’s optional `dart_defines.json`.
+- **`dartDefineKeys` non-empty:** fail if any key’s env var is empty; write `dart_defines.json` via `jq` from those env vars; pass `--dart-define-from-file`; assert `DART_DEFINES=.` (non-empty) in `Generated.xcconfig`.
 
 Tag resolution and signing patch stay identical to the golden apps.
 

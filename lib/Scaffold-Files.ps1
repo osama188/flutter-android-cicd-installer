@@ -173,7 +173,7 @@ function Invoke-ScaffoldXcodeCloudFiles {
 
   $blocks = Get-XcodeCloudDartDefinesShellBlocks -Keys $Config.DartDefineKeys
   $envTable = if ($Config.DartDefineKeys.Count -eq 0) {
-    '_None required_ (no dart-define keys configured).'
+    '_None required_ (no dart-define keys). `ci_pre_xcodebuild.sh` writes an empty `dart_defines.json` for Flutter/Fastlane parity.'
   } else {
     $rows = ($Config.DartDefineKeys | ForEach-Object {
       "| ``$_`` | Same value as GitHub ``production`` secret / install config ``dartDefineValues`` |"
